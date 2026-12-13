@@ -84,17 +84,25 @@ switch ($halaman) {
 
     // --------------------------------------------------------
     // BARANG (Elfina)
+    // Mengatur daftar barang dan penghapusan data barang
     // --------------------------------------------------------
     case 'barang':
-        wajib_masuk();
-        // require_once APP_PATH . '/controllers/BarangController.php';
-        // Belum dikerjakan — akan dibuat oleh Elfina
-        $judul_halaman = 'Daftar Barang';
-        require APP_PATH . '/views/layouts/header.php';
-        require APP_PATH . '/views/layouts/sidebar.php';
-        echo '<div class="area-konten"><h1 style="font-size:28px;font-weight:700;color:var(--warna-teks-utama);">Daftar Barang</h1>';
-        echo '<p style="font-size:16px;color:var(--warna-teks-sekunder);margin-top:8px;">Halaman ini sedang dalam tahap pengembangan oleh Elfina.</p></div>';
-        require APP_PATH . '/views/layouts/footer.php';
+        require_once APP_PATH . '/controllers/BarangController.php';
+        switch ($aksi) {
+            // Proses hapus barang (hanya menerima metode POST)
+            case 'hapus':
+                if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                    proses_hapus_barang($pdo);
+                } else {
+                    halaman_daftar_barang($pdo);
+                }
+                break;
+
+            // Tampilan utama daftar barang
+            default:
+                halaman_daftar_barang($pdo);
+                break;
+        }
         break;
 
     // --------------------------------------------------------

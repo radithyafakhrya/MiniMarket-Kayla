@@ -38,8 +38,8 @@ function proses_masuk(PDO $pdo): void
     }
 
     $nama_pengguna = trim($_POST['nama_pengguna'] ?? '');
-    $kata_sandi    = $_POST['kata_sandi'] ?? '';
-    $alamat_ip     = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    $kata_sandi = $_POST['kata_sandi'] ?? '';
+    $alamat_ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 
     // Validasi kolom kosong
     if (empty($nama_pengguna) || empty($kata_sandi)) {
@@ -79,10 +79,10 @@ function proses_masuk(PDO $pdo): void
     session_regenerate_id(true);
 
     // Simpan data pengguna ke sesi
-    $_SESSION['pengguna_id']              = $pengguna['id'];
-    $_SESSION['pengguna_nama']            = $pengguna['nama_lengkap'];
-    $_SESSION['pengguna_nama_pengguna']   = $pengguna['nama_pengguna'];
-    $_SESSION['pengguna_peran']           = $pengguna['peran'];
+    $_SESSION['pengguna_id'] = $pengguna['id'];
+    $_SESSION['pengguna_nama'] = $pengguna['nama_lengkap'];
+    $_SESSION['pengguna_nama_pengguna'] = $pengguna['nama_pengguna'];
+    $_SESSION['pengguna_peran'] = $pengguna['peran'];
     $_SESSION['waktu_aktivitas_terakhir'] = time();
 
     // Pesan selamat datang
@@ -128,7 +128,7 @@ function halaman_daftar_pengguna(PDO $pdo): void
     wajib_pemilik();
 
     $daftar_pengguna = ambil_semua_pengguna($pdo);
-    $judul_halaman   = 'Kelola Pengguna';
+    $judul_halaman = 'Kelola Pengguna';
 
     require APP_PATH . '/views/layouts/header.php';
     require APP_PATH . '/views/layouts/sidebar.php';
@@ -164,10 +164,10 @@ function proses_tambah_pengguna(PDO $pdo): void
         alihkan('index.php?halaman=pengguna&aksi=tambah');
     }
 
-    $nama_lengkap  = trim($_POST['nama_lengkap'] ?? '');
+    $nama_lengkap = trim($_POST['nama_lengkap'] ?? '');
     $nama_pengguna = trim($_POST['nama_pengguna'] ?? '');
-    $kata_sandi    = $_POST['kata_sandi'] ?? '';
-    $peran         = 'kasir'; // Hanya bisa menambahkan kasir
+    $kata_sandi = $_POST['kata_sandi'] ?? '';
+    $peran = 'kasir'; // Hanya bisa menambahkan kasir
 
     // Validasi kolom kosong
     if (empty($nama_lengkap) || empty($nama_pengguna) || empty($kata_sandi)) {

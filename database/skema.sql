@@ -51,14 +51,16 @@ INSERT INTO pengguna (nama_lengkap, nama_pengguna, kata_sandi, peran) VALUES
 -- Silakan tambahkan tabel kategori dan barang di sini.
 
 CREATE TABLE IF NOT EXISTS kategori (
-    id          INT AUTO_INCREMENT PRIMARY KEY,
-    nama        VARCHAR(100)    NOT NULL UNIQUE,
-    dibuat_pada DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    kode_kategori   VARCHAR(50)     NOT NULL UNIQUE,
+    nama            VARCHAR(100)    NOT NULL UNIQUE,
+    dibuat_pada     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS barang (
     id              INT AUTO_INCREMENT PRIMARY KEY,
-    kategori_id     INT             NULL,
+    kode_kategori   VARCHAR(50)     NULL,         -- Relasi ke kategori.kode_kategori
+    kode_barang     VARCHAR(50)     NOT NULL UNIQUE,
     nama_barang     VARCHAR(150)    NOT NULL UNIQUE,
     harga_jual      INT             NOT NULL DEFAULT 0,
     jumlah_stok     INT             NOT NULL DEFAULT 0,
@@ -66,7 +68,7 @@ CREATE TABLE IF NOT EXISTS barang (
     dibuat_pada     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
     diperbarui_pada DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
-    FOREIGN KEY (kategori_id) REFERENCES kategori(id) ON DELETE SET NULL
+    FOREIGN KEY (kode_kategori) REFERENCES kategori(kode_kategori) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================
@@ -101,9 +103,9 @@ CREATE TABLE IF NOT EXISTS detail_transaksi (
 -- ============================================================
 -- Sisipkan kategori contoh
 -- ============================================================
-INSERT INTO kategori (nama) VALUES
-('Makanan Ringan'),
-('Minuman'),
-('Kebutuhan Pokok'),
-('Peralatan Mandi'),
-('Peralatan Rumah Tangga');
+INSERT INTO kategori (kode_kategori, nama) VALUES
+('KAT001', 'Makanan Ringan'),
+('KAT002', 'Minuman'),
+('KAT003', 'Kebutuhan Pokok'),
+('KAT004', 'Peralatan Mandi'),
+('KAT005', 'Peralatan Rumah Tangga');
