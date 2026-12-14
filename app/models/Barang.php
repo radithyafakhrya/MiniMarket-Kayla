@@ -68,7 +68,7 @@ function ambil_daftar_barang(
 ): array {
     [$where, $parameter] = bangun_filter_barang($kata_kunci, $kode_kategori, $status_stok);
 
-    $sql = "SELECT b.id, b.kode_kategori, b.kode_barang, b.nama_barang, b.harga_jual, b.jumlah_stok,
+    $sql = "SELECT b.id, b.kode_kategori, b.kode_barang, b.nama_barang, b.harga_modal, b.harga_jual, b.jumlah_stok,
                    b.batas_stok_min, b.dibuat_pada, b.diperbarui_pada,
                    k.nama AS nama_kategori
             FROM barang b
@@ -135,7 +135,7 @@ function hitung_barang_stok_menipis(PDO $pdo): int
  */
 function ambil_barang_berdasarkan_id(PDO $pdo, int $id): ?array
 {
-    $sql = "SELECT b.id, b.kode_kategori, b.kode_barang, b.nama_barang, b.harga_jual, b.jumlah_stok,
+    $sql = "SELECT b.id, b.kode_kategori, b.kode_barang, b.nama_barang, b.harga_modal, b.harga_jual, b.jumlah_stok,
                    b.batas_stok_min, b.dibuat_pada, b.diperbarui_pada,
                    k.nama AS nama_kategori
             FROM barang b
@@ -145,6 +145,64 @@ function ambil_barang_berdasarkan_id(PDO $pdo, int $id): ?array
     $stmt->execute(['id' => $id]);
     $hasil = $stmt->fetch();
     return $hasil ?: null;
+}
+
+/**
+ * Memeriksa apakah nilai kolom unik barang (kode_barang/nama_barang) sudah terdaftar.
+ */
+function nilai_barang_sudah_ada(PDO $pdo, string $kolom, string $nilai, ?int $kecuali_id = null): bool
+{
+    if (!in_array($kolom, ['kode_barang', 'nama_barang'], true)) {
+        return false;
+    }
+
+    if ($kecuali_id !== null) {
+        $sql  = "SELECT COUNT(*) FROM barang WHERE $kolom = :nilai AND id != :id";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute(['nilai' => $nilai, 'id' => $kecuali_id]);
+    } else {
+        $sql  = "SELECT COUNT(*) FROM barang WHERE $kolom = :nilai";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute(['nilai' => $nilai]);
+    }
+
+    return $stmt->fetchColumn() > 0;
+}
+
+/**
+ * Memeriksa apakah kode barang sudah terdaftar.
+ */
+function kode_barang_sudah_ada(PDO $pdo, string $kode_barang, ?int $kecuali_id = null): bool
+{
+    return nilai_barang_sudah_ada($pdo, 'kode_barang', $kode_barang, $kecuali_id);
+}
+
+/**
+ * Memeriksa apakah nama barang sudah terdaftar.
+ */
+function nama_barang_sudah_ada(PDO $pdo, string $nama_barang, ?int $kecuali_id = null): bool
+{
+    return nilai_barang_sudah_ada($pdo, 'nama_barang', $nama_barang, $kecuali_id);
+}
+
+/**
+ * Menambahkan data barang baru ke basis data.
+ */
+function tambah_barang(PDO $pdo, array $data): bool
+{
+    $sql = "INSERT INTO barang (kode_kategori, kode_barang, nama_barang, harga_modal, harga_jual, jumlah_stok, batas_stok_min)
+            VALUES (:kode_kategori, :kode_barang, :nama_barang, :harga_modal, :harga_jual, :jumlah_stok, :batas_stok_min)";
+    $stmt = $pdo->prepare($sql);
+
+    return $stmt->execute([
+        'kode_kategori'  => $data['kode_kategori'] !== '' ? $data['kode_kategori'] : null,
+        'kode_barang'    => $data['kode_barang'],
+        'nama_barang'    => $data['nama_barang'],
+        'harga_modal'    => $data['harga_modal'],
+        'harga_jual'     => $data['harga_jual'],
+        'jumlah_stok'    => $data['jumlah_stok'],
+        'batas_stok_min' => $data['batas_stok_min'],
+    ]);
 }
 
 /**

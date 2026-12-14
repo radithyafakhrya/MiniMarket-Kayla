@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS barang (
     kode_kategori   VARCHAR(50)     NULL,         -- Relasi ke kategori.kode_kategori
     kode_barang     VARCHAR(50)     NOT NULL UNIQUE,
     nama_barang     VARCHAR(150)    NOT NULL UNIQUE,
+    harga_modal     INT             NOT NULL DEFAULT 0,
     harga_jual      INT             NOT NULL DEFAULT 0,
     jumlah_stok     INT             NOT NULL DEFAULT 0,
     batas_stok_min  INT             NOT NULL DEFAULT 5,
@@ -97,6 +98,35 @@ CREATE TABLE IF NOT EXISTS detail_transaksi (
     subtotal        INT             NOT NULL DEFAULT 0,
 
     FOREIGN KEY (transaksi_id) REFERENCES transaksi(id) ON DELETE CASCADE,
+    FOREIGN KEY (barang_id) REFERENCES barang(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ============================================================
+-- BAGIAN 4: TABEL PEMBELIAN BARANG (Stok Masuk)
+-- ============================================================
+
+-- Tabel utama pembelian barang dari pemasok
+CREATE TABLE IF NOT EXISTS pembelian (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    pengguna_id     INT             NOT NULL,
+    pemasok         VARCHAR(150)    NOT NULL,
+    total           INT             NOT NULL DEFAULT 0,
+    tanggal         DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (pengguna_id) REFERENCES pengguna(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Tabel rincian barang yang dibeli pada setiap transaksi pembelian
+CREATE TABLE IF NOT EXISTS detail_pembelian (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    pembelian_id    INT             NOT NULL,
+    barang_id       INT             NOT NULL,
+    nama_barang     VARCHAR(150)    NOT NULL,
+    harga_beli      INT             NOT NULL DEFAULT 0,
+    jumlah          INT             NOT NULL DEFAULT 1,
+    subtotal        INT             NOT NULL DEFAULT 0,
+
+    FOREIGN KEY (pembelian_id) REFERENCES pembelian(id) ON DELETE CASCADE,
     FOREIGN KEY (barang_id) REFERENCES barang(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

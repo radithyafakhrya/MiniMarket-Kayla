@@ -37,27 +37,32 @@ $halaman_sekarang = $halaman ?? ($_GET['halaman'] ?? 'beranda');
                 </a>
             </li>
 
-            <!-- Menu Kasir / Transaksi (Pemilik & Kasir) -->
-            <li>
-                <a href="index.php?halaman=kasir" title="Kasir"
-                    class="tautan-menu <?php echo $halaman_sekarang === 'kasir' ? 'aktif' : ''; ?>">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="9" cy="21" r="1"></circle>
-                        <circle cx="20" cy="21" r="1"></circle>
-                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                    </svg>
-                    <span>Kasir</span>
-                </a>
-            </li>
+            <!-- Menu Khusus Kasir Toko:Menu Kasir / Transaksi -->
+            <?php if (peran_pengguna_saat_ini() === 'kasir'): ?>
+                <li>
+                    <a href="index.php?halaman=kasir" title="Kasir"
+                        class="tautan-menu <?php echo $halaman_sekarang === 'kasir' ? 'aktif' : ''; ?>">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                        <span>Kasir</span>
+                    </a>
+                </li>
+            <?php endif; ?>
 
             <!-- Menu Daftar Barang (Pemilik & Kasir) -->
+
             <li>
                 <a href="index.php?halaman=barang" title="Barang"
                     class="tautan-menu <?php echo $halaman_sekarang === 'barang' ? 'aktif' : ''; ?>">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <path
+                            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                        </path>
                         <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
                         <line x1="12" y1="22.08" x2="12" y2="12"></line>
                     </svg>
@@ -65,8 +70,8 @@ $halaman_sekarang = $halaman ?? ($_GET['halaman'] ?? 'beranda');
                 </a>
             </li>
 
-            <!-- Menu Khusus Pemilik Toko: Laporan dan Kelola Pengguna -->
-            <?php if (adalah_pemilik()): ?>
+            <!-- Menu Khusus Kasir Toko:Menu Laporan -->
+            <?php if (peran_pengguna_saat_ini() === 'kasir'): ?>
                 <li>
                     <a href="index.php?halaman=laporan" title="Laporan"
                         class="tautan-menu <?php echo $halaman_sekarang === 'laporan' ? 'aktif' : ''; ?>">
@@ -79,7 +84,89 @@ $halaman_sekarang = $halaman ?? ($_GET['halaman'] ?? 'beranda');
                         <span>Laporan</span>
                     </a>
                 </li>
+            <?php endif; ?>
 
+            <!-- Menu Khusus Pemilik Toko: Kategori, Penjualan Barang, Detail Penjualan Barang,
+             Pembelian Barang, Detail Pembelian Barang, dan Kelola Pengguna -->
+            <?php if (adalah_pemilik()): ?>
+
+
+                <!-- Menu Kategori Barang -->
+                <li>
+                    <a href="index.php?halaman=kategori" title="Kategori"
+                        class="tautan-menu <?php echo $halaman_sekarang === 'kategori' ? 'aktif' : ''; ?>">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        <span>Kategori</span>
+                    </a>
+                </li>
+
+                <!-- Menu Penjualan Barang -->
+                <li>
+                    <a href="index.php?halaman=penjualanbarang" title="Penjualan Barang"
+                        class="tautan-menu <?php echo $halaman_sekarang === 'penjualanbarang' ? 'aktif' : ''; ?>">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <path d="M16 10a4 4 0 0 1-8 0"></path>
+                        </svg>
+                        <span>Penjualan Barang</span>
+                    </a>
+                </li>
+
+                <!-- Menu Detail Penjualan Barang -->
+                <li>
+                    <a href="index.php?halaman=detailpenjualanbarang" title="Detail Penjualan Barang"
+                        class="tautan-menu <?php echo $halaman_sekarang === 'detailpenjualanbarang' ? 'aktif' : ''; ?>">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <line x1="10" y1="9" x2="8" y2="9"></line>
+                        </svg>
+                        <span>Detail Penjualan Barang</span>
+                    </a>
+                </li>
+
+                <!-- Menu Pembelian Barang -->
+                <li>
+                    <a href="index.php?halaman=pembelianbarang" title="Pembelian Barang"
+                        class="tautan-menu <?php echo $halaman_sekarang === 'pembelianbarang' ? 'aktif' : ''; ?>">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="1" y="3" width="15" height="13"></rect>
+                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                        </svg>
+                        <span>Pembelian Barang</span>
+                    </a>
+                </li>
+
+                <!-- Menu Detail Pembelian Barang -->
+                <li>
+                    <a href="index.php?halaman=detailpembelianbarang" title="Detail Pembelian Barang"
+                        class="tautan-menu <?php echo $halaman_sekarang === 'detailpembelianbarang' ? 'aktif' : ''; ?>">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                            <line x1="9" y1="12" x2="15" y2="12"></line>
+                            <line x1="9" y1="16" x2="15" y2="16"></line>
+                        </svg>
+                        <span>Detail Pembelian Barang</span>
+                    </a>
+                </li>
+
+                <!-- Menu Kelola Pengguna -->
                 <li>
                     <a href="index.php?halaman=pengguna" title="Pengguna"
                         class="tautan-menu <?php echo $halaman_sekarang === 'pengguna' ? 'aktif' : ''; ?>">

@@ -21,7 +21,7 @@ require_once __DIR__ . '/../app/helpers/fungsi.php';
 
 // Ambil halaman dan aksi dari URL
 $halaman = $_GET['halaman'] ?? 'beranda';
-$aksi    = $_GET['aksi'] ?? 'index';
+$aksi = $_GET['aksi'] ?? 'index';
 
 // ============================================================
 // ROUTING — Mengarahkan ke Controller yang sesuai
@@ -84,11 +84,21 @@ switch ($halaman) {
 
     // --------------------------------------------------------
     // BARANG (Rafli)
-    // Mengatur daftar barang dan penghapusan data barang
+    // Mengatur daftar, tambah, dan penghapusan data barang
     // --------------------------------------------------------
     case 'barang':
         require_once APP_PATH . '/controllers/BarangController.php';
         switch ($aksi) {
+            // Halaman formulir tambah barang baru
+            case 'tambah':
+                halaman_tambah_barang($pdo);
+                break;
+
+            // Proses simpan barang baru
+            case 'simpan':
+                proses_tambah_barang($pdo);
+                break;
+
             // Proses hapus barang (hanya menerima metode POST)
             case 'hapus':
                 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -106,10 +116,10 @@ switch ($halaman) {
         break;
 
     // --------------------------------------------------------
-    // LAPORAN (Elfina)
+    // LAPORAN (Kasir & Pemilik)
     // --------------------------------------------------------
     case 'laporan':
-        wajib_pemilik();
+        wajib_masuk();
         // require_once APP_PATH . '/controllers/LaporanController.php';
         // Belum dikerjakan — akan dibuat oleh Elfina
         $judul_halaman = 'Laporan Penjualan';
@@ -117,6 +127,30 @@ switch ($halaman) {
         require APP_PATH . '/views/layouts/sidebar.php';
         echo '<div class="area-konten"><h1 style="font-size:28px;font-weight:700;color:var(--warna-teks-utama);">Laporan Penjualan</h1>';
         echo '<p style="font-size:16px;color:var(--warna-teks-sekunder);margin-top:8px;">Halaman ini sedang dalam tahap pengembangan oleh Elfina.</p></div>';
+        require APP_PATH . '/views/layouts/footer.php';
+        break;
+
+    // --------------------------------------------------------
+    // MENU KHUSUS PEMILIK LAINNYA (Dalam Tahap Pengembangan)
+    // --------------------------------------------------------
+    case 'kategori':
+    case 'penjualanbarang':
+    case 'detailpenjualanbarang':
+    case 'pembelianbarang':
+    case 'detailpembelianbarang':
+        wajib_pemilik();
+        $daftar_judul_placeholder = [
+            'kategori' => 'Kategori Barang',
+            'penjualanbarang' => 'Penjualan Barang',
+            'detailpenjualanbarang' => 'Detail Penjualan Barang',
+            'pembelianbarang' => 'Pembelian Barang',
+            'detailpembelianbarang' => 'Detail Pembelian Barang',
+        ];
+        $judul_halaman = $daftar_judul_placeholder[$halaman];
+        require APP_PATH . '/views/layouts/header.php';
+        require APP_PATH . '/views/layouts/sidebar.php';
+        echo '<div class="area-konten"><h1 style="font-size:28px;font-weight:700;color:var(--warna-teks-utama);">' . e($judul_halaman) . '</h1>';
+        echo '<p style="font-size:16px;color:var(--warna-teks-sekunder);margin-top:8px;">Halaman ini sedang dalam tahap pengembangan.</p></div>';
         require APP_PATH . '/views/layouts/footer.php';
         break;
 

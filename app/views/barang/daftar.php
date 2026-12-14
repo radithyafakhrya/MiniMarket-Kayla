@@ -13,9 +13,18 @@ require_once __DIR__ . '/../../helpers/fungsi.php';
     <!-- Judul Halaman & Tombol Tambah -->
     <div class="judul-area"
         style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px;">
-        <h1 style="font-size: 28px; font-weight: 700; color: var(--warna-teks-utama); line-height: 1.3;">
-            Kelola Data Barang
-        </h1>
+
+            <!-- Judul Tabel di Halaman Barang Jika Sebagai Pemilik -->
+        <?php if (adalah_pemilik()): ?>
+                <h1 style="font-size: 28px; font-weight: 700; color: var(--warna-teks-utama); line-height: 1.3;">
+                    Kelola Data Barang
+                </h1>
+        <?php else: ?>
+            <!-- Judul Tabel di Halaman Barang Jika Sebagai Kasir -->
+                <h1 style="font-size: 28px; font-weight: 700; color: var(--warna-teks-utama); line-height: 1.3;">
+                    Daftar Data Barang
+                </h1>
+        <?php endif; ?>
 
         <?php if (adalah_pemilik()): ?>
             <a href="index.php?halaman=barang&aksi=tambah" class="tombol-utama" style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 22px;
