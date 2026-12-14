@@ -1,7 +1,7 @@
 <!-- ============================================================ -->
 <!-- HALAMAN DAFTAR BARANG                                        -->
 <!-- Berkas: app/views/barang/daftar.php                          -->
-<!-- Penanggung Jawab: Elfina                                     -->
+<!-- Penanggung Jawab: Rafli                                      -->
 <!-- Akses: Pemilik Toko (kelola penuh), Kasir (lihat saja)       -->
 <!-- ============================================================ -->
 

@@ -83,7 +83,7 @@ switch ($halaman) {
         break;
 
     // --------------------------------------------------------
-    // BARANG (Elfina)
+    // BARANG (Rafli)
     // Mengatur daftar barang dan penghapusan data barang
     // --------------------------------------------------------
     case 'barang':

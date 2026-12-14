@@ -2,7 +2,7 @@
 // ============================================================
 // CONTROLLER BARANG
 // Berkas: app/controllers/BarangController.php
-// Penanggung Jawab: Elfina
+// Penanggung Jawab: Rafli
 // ============================================================
 // Menangani tampilan daftar barang, pencarian, penyaringan,
 // paginasi, serta penghapusan barang.

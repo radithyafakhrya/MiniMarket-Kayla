@@ -2,7 +2,7 @@
 // ============================================================
 // MODEL BARANG
 // Berkas: app/models/Barang.php
-// Penanggung Jawab: Elfina
+// Penanggung Jawab: Rafli
 // ============================================================
 // Berisi fungsi-fungsi untuk mengelola data barang dan kategori
 // di basis data.

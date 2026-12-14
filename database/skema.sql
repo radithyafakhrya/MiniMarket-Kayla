@@ -46,7 +46,7 @@ INSERT INTO pengguna (nama_lengkap, nama_pengguna, kata_sandi, peran) VALUES
 ('Pemilik Toko', 'pemilik', '$2y$10$YJGfrOjVbNxkPGE8gN8oXOKz.sBdTq9fVHfGk3kR6Oa0eBm.Xz6Wy', 'pemilik');
 
 -- ============================================================
--- BAGIAN 2: TABEL KATEGORI DAN BARANG (Elfina)
+-- BAGIAN 2: TABEL KATEGORI DAN BARANG (Rafli)
 -- ============================================================
 -- Silakan tambahkan tabel kategori dan barang di sini.
 
