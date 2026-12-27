@@ -65,8 +65,20 @@ $halaman_sekarang = $halaman ?? ($_GET['halaman'] ?? 'beranda');
                 </a>
             </li>
 
-            <!-- Menu Khusus Pemilik Toko: Laporan dan Kelola Pengguna -->
+            <!-- Menu Khusus Pemilik Toko: Kategori, Laporan dan Kelola Pengguna -->
             <?php if (adalah_pemilik()): ?>
+                <li>
+                    <a href="index.php?halaman=kategori" title="Kategori"
+                        class="tautan-menu <?php echo $halaman_sekarang === 'kategori' ? 'aktif' : ''; ?>">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                        </svg>
+                        <span>Kategori</span>
+                    </a>
+                </li>
+
                 <li>
                     <a href="index.php?halaman=laporan" title="Laporan"
                         class="tautan-menu <?php echo $halaman_sekarang === 'laporan' ? 'aktif' : ''; ?>">

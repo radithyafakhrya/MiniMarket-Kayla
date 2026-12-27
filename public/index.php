@@ -10,6 +10,7 @@
 //   index.php?halaman=masuk          → Halaman masuk
 //   index.php?halaman=kasir          → Halaman kasir
 //   index.php?halaman=barang         → Halaman barang
+//   index.php?halaman=kategori       → Halaman kelola kategori
 //   index.php?halaman=laporan        → Halaman laporan
 //   index.php?halaman=pengguna       → Halaman kelola pengguna
 //   index.php?halaman=beranda        → Halaman beranda
@@ -101,6 +102,36 @@ switch ($halaman) {
             // Tampilan utama daftar barang
             default:
                 halaman_daftar_barang($pdo);
+                break;
+        }
+        break;
+
+    // --------------------------------------------------------
+    // KATEGORI BARANG
+    // Mengatur daftar, tambah, dan hapus kategori (Hanya Pemilik)
+    // --------------------------------------------------------
+    case 'kategori':
+        require_once APP_PATH . '/controllers/KategoriController.php';
+        switch ($aksi) {
+            case 'tambah':
+                halaman_tambah_kategori($pdo);
+                break;
+            case 'simpan':
+                if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                    proses_tambah_kategori($pdo);
+                } else {
+                    halaman_tambah_kategori($pdo);
+                }
+                break;
+            case 'hapus':
+                if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                    proses_hapus_kategori($pdo);
+                } else {
+                    halaman_daftar_kategori($pdo);
+                }
+                break;
+            default:
+                halaman_daftar_kategori($pdo);
                 break;
         }
         break;

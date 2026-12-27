@@ -18,19 +18,36 @@ require_once __DIR__ . '/../../helpers/fungsi.php';
         </h1>
 
         <?php if (adalah_pemilik()): ?>
-            <a href="index.php?halaman=barang&aksi=tambah" class="tombol-utama" style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 22px;
-                      background-color: var(--warna-utama); color: #FFFFFF; text-decoration: none;
-                      border-radius: 10px; font-size: 16px; font-weight: 600;
-                      transition: background-color 0.2s ease;"
-                onmouseover="this.style.backgroundColor='var(--warna-hover)'"
-                onmouseout="this.style.backgroundColor='var(--warna-utama)'">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
-                Tambah Barang Baru
-            </a>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+                <a href="index.php?halaman=kategori"
+                    style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 20px;
+                          background-color: var(--warna-kartu); color: var(--warna-utama); text-decoration: none;
+                          border: 2px solid var(--warna-utama); border-radius: 10px; font-size: 16px; font-weight: 600;
+                          transition: background-color 0.2s ease, color 0.2s ease;"
+                    onmouseover="this.style.backgroundColor='var(--warna-utama)'; this.style.color='#FFFFFF'"
+                    onmouseout="this.style.backgroundColor='var(--warna-kartu)'; this.style.color='var(--warna-utama)'">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                        <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                    </svg>
+                    Kelola Kategori
+                </a>
+
+                <a href="index.php?halaman=barang&aksi=tambah" class="tombol-utama" style="display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 12px 22px;
+                          background-color: var(--warna-utama); color: #FFFFFF; text-decoration: none;
+                          border-radius: 10px; font-size: 16px; font-weight: 600;
+                          transition: background-color 0.2s ease;"
+                    onmouseover="this.style.backgroundColor='var(--warna-hover)'"
+                    onmouseout="this.style.backgroundColor='var(--warna-utama)'">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Tambah Barang Baru
+                </a>
+            </div>
         <?php endif; ?>
     </div>
 
