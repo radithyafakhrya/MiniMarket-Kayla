@@ -80,6 +80,7 @@ function proses_masuk(PDO $pdo): void
 
     // Simpan data pengguna ke sesi
     $_SESSION['pengguna_id'] = $pengguna['id'];
+    $_SESSION['pengguna_kode'] = $pengguna['kode_pengguna'] ?? '';
     $_SESSION['pengguna_nama'] = $pengguna['nama_lengkap'];
     $_SESSION['pengguna_nama_pengguna'] = $pengguna['nama_pengguna'];
     $_SESSION['pengguna_peran'] = $pengguna['peran'];
@@ -238,12 +239,16 @@ function proses_hapus_pengguna(PDO $pdo): void
     }
 
     // Hapus pengguna
-    $berhasil = hapus_pengguna($pdo, $id);
+    try {
+        $berhasil = hapus_pengguna($pdo, $id);
 
-    if ($berhasil) {
-        simpan_pesan_kilat('sukses', 'Akun kasir berhasil dihapus.');
-    } else {
-        simpan_pesan_kilat('gagal', 'Maaf, terjadi kendala saat menghapus data. Silakan coba lagi.');
+        if ($berhasil) {
+            simpan_pesan_kilat('sukses', 'Akun kasir berhasil dihapus.');
+        } else {
+            simpan_pesan_kilat('gagal', 'Maaf, terjadi kendala saat menghapus data. Silakan coba lagi.');
+        }
+    } catch (PDOException $e) {
+        simpan_pesan_kilat('gagal', 'Maaf, akun kasir ini tidak dapat dihapus karena sudah tercatat dalam riwayat transaksi atau pembelian.');
     }
 
     alihkan('index.php?halaman=pengguna');

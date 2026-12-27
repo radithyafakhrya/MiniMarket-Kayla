@@ -39,6 +39,10 @@
                     </th>
                     <th
                         style="padding: 16px 20px; text-align: left; font-size: 16px; font-weight: 600; color: var(--warna-teks-sekunder);">
+                        Kode
+                    </th>
+                    <th
+                        style="padding: 16px 20px; text-align: left; font-size: 16px; font-weight: 600; color: var(--warna-teks-sekunder);">
                         Nama Lengkap
                     </th>
                     <th
@@ -62,7 +66,7 @@
             <tbody>
                 <?php if (empty($daftar_pengguna)): ?>
                     <tr>
-                        <td colspan="6"
+                        <td colspan="7"
                             style="padding: 40px 20px; text-align: center; font-size: 16px; color: var(--warna-teks-sekunder);">
                             Belum ada pengguna yang terdaftar.
                         </td>
@@ -76,6 +80,11 @@
                             <!-- No -->
                             <td style="padding: 16px 20px; font-size: 16px; color: var(--warna-teks-utama);">
                                 <?php echo $nomor; ?>
+                            </td>
+
+                            <!-- Kode Pengguna -->
+                            <td style="padding: 16px 20px; font-size: 16px; color: var(--warna-teks-utama); white-space: nowrap;">
+                                <?php echo e($pengguna['kode_pengguna'] ?? '-'); ?>
                             </td>
 
                             <!-- Nama Lengkap -->

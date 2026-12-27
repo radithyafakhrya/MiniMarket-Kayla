@@ -12,7 +12,7 @@
  */
 function ambil_semua_pengguna(PDO $pdo): array
 {
-    $sql  = "SELECT id, nama_lengkap, nama_pengguna, peran, dibuat_pada FROM pengguna ORDER BY peran ASC, nama_lengkap ASC";
+    $sql  = "SELECT id, kode_pengguna, nama_lengkap, nama_pengguna, peran, dibuat_pada FROM pengguna ORDER BY peran ASC, nama_lengkap ASC";
     $stmt = $pdo->query($sql);
     return $stmt->fetchAll();
 }
@@ -22,7 +22,7 @@ function ambil_semua_pengguna(PDO $pdo): array
  */
 function ambil_pengguna_berdasarkan_id(PDO $pdo, int $id): ?array
 {
-    $sql  = "SELECT id, nama_lengkap, nama_pengguna, peran, dibuat_pada FROM pengguna WHERE id = :id";
+    $sql  = "SELECT id, kode_pengguna, nama_lengkap, nama_pengguna, peran, dibuat_pada FROM pengguna WHERE id = :id";
     $stmt = $pdo->prepare($sql);
     $stmt->execute(['id' => $id]);
     $hasil = $stmt->fetch();
@@ -60,15 +60,38 @@ function nama_pengguna_sudah_ada(PDO $pdo, string $nama_pengguna, ?int $kecuali_
 }
 
 /**
+ * Menghasilkan kode pengguna otomatis yang unik (contoh: PGN002).
+ */
+function buat_kode_pengguna_otomatis(PDO $pdo): string
+{
+    $sql  = "SELECT COALESCE(MAX(id), 0) + 1 FROM pengguna";
+    $urut = (int) $pdo->query($sql)->fetchColumn();
+
+    do {
+        $kode = 'PGN' . str_pad((string) $urut, 3, '0', STR_PAD_LEFT);
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM pengguna WHERE kode_pengguna = :kode");
+        $stmt->execute(['kode' => $kode]);
+        $urut++;
+    } while ((int) $stmt->fetchColumn() > 0);
+
+    return $kode;
+}
+
+/**
  * Menambahkan pengguna baru.
  * Kata sandi otomatis di-hash menggunakan password_hash().
  */
-function tambah_pengguna(PDO $pdo, string $nama_lengkap, string $nama_pengguna, string $kata_sandi, string $peran = 'kasir'): bool
+function tambah_pengguna(PDO $pdo, string $nama_lengkap, string $nama_pengguna, string $kata_sandi, string $peran = 'kasir', ?string $kode_pengguna = null): bool
 {
-    $sql = "INSERT INTO pengguna (nama_lengkap, nama_pengguna, kata_sandi, peran) 
-            VALUES (:nama_lengkap, :nama_pengguna, :kata_sandi, :peran)";
+    $kode_pengguna = ($kode_pengguna !== null && trim($kode_pengguna) !== '')
+        ? trim($kode_pengguna)
+        : buat_kode_pengguna_otomatis($pdo);
+
+    $sql = "INSERT INTO pengguna (kode_pengguna, nama_lengkap, nama_pengguna, kata_sandi, peran) 
+            VALUES (:kode_pengguna, :nama_lengkap, :nama_pengguna, :kata_sandi, :peran)";
     $stmt = $pdo->prepare($sql);
     return $stmt->execute([
+        'kode_pengguna' => $kode_pengguna,
         'nama_lengkap'  => $nama_lengkap,
         'nama_pengguna' => $nama_pengguna,
         'kata_sandi'    => password_hash($kata_sandi, PASSWORD_DEFAULT),
@@ -135,11 +158,13 @@ function hitung_percobaan_masuk(PDO $pdo, string $nama_pengguna, string $alamat_
  */
 function catat_percobaan_masuk(PDO $pdo, string $nama_pengguna, string $alamat_ip): void
 {
-    $sql  = "INSERT INTO percobaan_masuk (nama_pengguna, alamat_ip) VALUES (:nama_pengguna, :alamat_ip)";
+    $kode_percobaan = 'PRC' . date('YmdHis') . strtoupper(bin2hex(random_bytes(3)));
+    $sql  = "INSERT INTO percobaan_masuk (kode_percobaan, nama_pengguna, alamat_ip) VALUES (:kode_percobaan, :nama_pengguna, :alamat_ip)";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([
-        'nama_pengguna' => $nama_pengguna,
-        'alamat_ip'     => $alamat_ip,
+        'kode_percobaan' => $kode_percobaan,
+        'nama_pengguna'  => $nama_pengguna,
+        'alamat_ip'      => $alamat_ip,
     ]);
 }
 
