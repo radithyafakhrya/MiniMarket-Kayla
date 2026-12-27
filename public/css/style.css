@@ -1,1 +1,507 @@
+/* ============================================================
+ * GAYA UTAMA SISTEM KASIR
+ * Berkas: public/css/style.css
+ * Penanggung Jawab: Delia
+ * Mengikuti Dokumen 02 (Desain UI) & Dokumen 03 (Warna Resmi)
+ * ============================================================ */
 
+/* ============================================================
+ * PALET WARNA RESMI (9 WARNA BAKU SESUAI DOKUMEN 03)
+ * ============================================================ */
+:root {
+    --warna-latar:          #F4F6F8;
+    --warna-kartu:          #FFFFFF;
+    --warna-teks-utama:     #1A1D20;
+    --warna-teks-sekunder:  #5A6573;
+    --warna-utama:          #0F766E;
+    --warna-hover:          #0D9488;
+    --warna-sukses:         #15803D;
+    --warna-peringatan:     #B45309;
+    --warna-bahaya:         #B91C1C;
+}
+
+/* ============================================================
+ * PENGATURAN DASAR & TIPOGRAFI GLOBAL
+ * ============================================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--warna-latar);
+    color: var(--warna-teks-utama);
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* ============================================================
+ * STRUKTUR TATA LETAK UTAMA
+ * ============================================================ */
+
+.pembungkus-aplikasi {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Bilah Atas (Header) */
+.bilah-atas {
+    background-color: var(--warna-kartu);
+    border-bottom: 1px solid #E5E7EB;
+    min-height: 72px;
+    padding: 12px 28px 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.merek-toko {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--warna-teks-utama);
+    min-width: 210px;
+}
+
+.ikon-merek {
+    color: var(--warna-utama);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.judul-merek {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--warna-teks-utama);
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+}
+
+.subjudul-merek {
+    font-size: 14px;
+    color: var(--warna-teks-sekunder);
+    line-height: 1.2;
+}
+
+.waktu-atas {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--warna-teks-utama);
+    text-align: center;
+}
+
+.profil-atas {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--warna-teks-utama);
+    text-align: right;
+}
+
+/* Wadah Tengah (Sidebar + Konten) */
+.wadah-utama {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+/* Menu Samping (Sidebar) — otomatis tertutup jadi mode ikon saat tidak dipakai */
+.menu-samping {
+    width: 76px;
+    flex-shrink: 0;
+    background-color: var(--warna-kartu);
+    border-right: 1px solid #E5E7EB;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    overflow: hidden;
+    transition: width 0.2s ease;
+}
+
+/* Lebarkan sidebar saat kursor diarahkan, fokus keyboard, atau dibuka manual */
+.menu-samping:hover,
+.menu-samping:focus-within,
+.menu-samping.terbuka {
+    width: 230px;
+}
+
+/* Tombol buka/tutup menu samping (berguna terutama di layar sentuh) */
+.tombol-toggle-sidebar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    border: none;
+    border-radius: 10px;
+    background-color: transparent;
+    color: var(--warna-teks-sekunder);
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tombol-toggle-sidebar:hover {
+    background-color: var(--warna-latar);
+    color: var(--warna-utama);
+}
+
+.daftar-menu {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tautan-menu {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 48px;
+    padding: 10px 15px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--warna-teks-utama);
+    white-space: nowrap;
+    overflow: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Pastikan ukuran ikon tetap konsisten saat sidebar dilipat maupun dibuka */
+.tautan-menu svg,
+.tombol-toggle-sidebar svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+/* Sembunyikan teks menu saat sidebar tertutup (mode ikon saja) */
+.tautan-menu span,
+.tombol-toggle-sidebar span {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+/* Tampilkan teks menu saat sidebar melebar */
+.menu-samping:hover .tautan-menu span,
+.menu-samping:focus-within .tautan-menu span,
+.menu-samping.terbuka .tautan-menu span,
+.menu-samping:hover .tombol-toggle-sidebar span,
+.menu-samping:focus-within .tombol-toggle-sidebar span,
+.menu-samping.terbuka .tombol-toggle-sidebar span {
+    opacity: 1;
+}
+
+.tautan-menu:hover {
+    background-color: var(--warna-latar);
+    color: var(--warna-utama);
+}
+
+.tautan-menu.aktif {
+    background-color: var(--warna-utama);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.tautan-menu.aktif:hover {
+    background-color: var(--warna-hover);
+    color: #FFFFFF;
+}
+
+.bagian-keluar {
+    border-top: 1px solid #E5E7EB;
+    padding-top: 14px;
+}
+
+.tautan-keluar:hover {
+    color: var(--warna-bahaya);
+}
+
+/* Konten Utama */
+.konten-utama {
+    flex: 1;
+    min-width: 0;
+    padding: 28px 32px;
+}
+
+.area-konten {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+/* Bilah Bawah (Footer) */
+.bilah-bawah {
+    background-color: var(--warna-kartu);
+    border-top: 1px solid #E5E7EB;
+    padding: 14px 24px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--warna-teks-sekunder);
+}
+
+/* ============================================================
+ * KOMPONEN TAMBAHAN DAFTAR BARANG
+ * ============================================================ */
+
+/* Kotak Input Pencarian Barang & Ikon Kaca Pembesar */
+.kotak-cari {
+    position: relative;
+}
+
+.tombol-ikon-cari {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--warna-teks-sekunder);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+}
+
+.input-cari {
+    width: 100%;
+    height: 48px;
+    padding: 0 16px 0 44px;
+    font-size: 16px;
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    color: var(--warna-teks-utama);
+    background-color: var(--warna-kartu);
+    border: 1px solid #D1D5DB;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.input-cari:focus {
+    border: 2px solid var(--warna-utama);
+}
+
+/* Dropdown Filter Kategori & Status Stok */
+.pilihan-saring {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    font-size: 16px;
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    color: var(--warna-teks-utama);
+    background-color: var(--warna-kartu);
+    border: 1px solid #D1D5DB;
+    border-radius: 10px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.pilihan-saring:focus {
+    border: 2px solid var(--warna-utama);
+}
+
+/* Kartu Ringkasan Statistik (Total Barang & Stok Menipis) */
+.kartu-ringkasan {
+    background-color: var(--warna-kartu);
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 10px 18px;
+    min-width: 148px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* Tombol Aksi Tabel: Edit / Ubah dan Hapus */
+.tombol-aksi-ubah {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--warna-utama);
+    background-color: var(--warna-kartu);
+    border: 1.5px solid var(--warna-utama);
+    border-radius: 8px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tombol-aksi-ubah:hover {
+    background-color: var(--warna-utama);
+    color: #FFFFFF;
+}
+
+.tombol-aksi-hapus {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    color: var(--warna-bahaya);
+    background-color: var(--warna-kartu);
+    border: 1.5px solid var(--warna-bahaya);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tombol-aksi-hapus:hover {
+    background-color: var(--warna-bahaya);
+    color: #FFFFFF;
+}
+
+/* Navigasi Halaman (Pagination) di Bawah Tabel */
+.tombol-halaman {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--warna-teks-utama);
+    background-color: var(--warna-kartu);
+    border: 1px solid #D1D5DB;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.tombol-halaman:hover {
+    border-color: var(--warna-utama);
+    color: var(--warna-utama);
+}
+
+.tombol-halaman.aktif {
+    background-color: var(--warna-latar);
+    border: 1.5px solid var(--warna-utama);
+    color: var(--warna-teks-utama);
+    font-weight: 700;
+}
+
+.tombol-halaman.nonaktif {
+    color: var(--warna-teks-sekunder);
+    background-color: transparent;
+    border-color: transparent;
+    cursor: default;
+}
+
+/* ============================================================
+ * RESPONSIF (LAYAR TABLET & PONSEL)
+ * ============================================================ */
+
+@media (max-width: 960px) {
+    .bilah-atas {
+        flex-wrap: wrap;
+        padding: 14px 20px;
+    }
+
+    .waktu-atas {
+        order: 3;
+        width: 100%;
+        text-align: left;
+        font-size: 16px;
+    }
+
+    .wadah-utama {
+        flex-direction: column;
+    }
+
+    .menu-samping,
+    .menu-samping:hover,
+    .menu-samping:focus-within,
+    .menu-samping.terbuka {
+        width: 100%;
+    }
+
+    .menu-samping {
+        flex-direction: row;
+        align-items: center;
+        border-right: none;
+        border-bottom: 1px solid #E5E7EB;
+        padding: 10px 12px;
+    }
+
+    .menu-samping.terbuka {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .menu-samping > nav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .menu-samping.terbuka > nav {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .tombol-toggle-sidebar {
+        width: auto;
+        margin-bottom: 0;
+    }
+
+    .menu-samping.terbuka .tombol-toggle-sidebar {
+        width: 100%;
+        margin-bottom: 8px;
+    }
+
+    .daftar-menu {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .menu-samping.terbuka .daftar-menu {
+        flex-direction: column;
+    }
+
+    .bagian-keluar {
+        border-top: none;
+        padding-top: 0;
+    }
+
+    .menu-samping.terbuka .bagian-keluar {
+        border-top: 1px solid #E5E7EB;
+        padding-top: 12px;
+    }
+
+    /* Pada layar kecil, teks hanya muncul jika sidebar diklik buka (.terbuka) */
+    .menu-samping:not(.terbuka) .tautan-menu span,
+    .menu-samping:not(.terbuka) .tombol-toggle-sidebar span {
+        display: none;
+    }
+
+    .konten-utama {
+        padding: 20px 16px;
+    }
+}

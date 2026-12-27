@@ -6,6 +6,8 @@
 <!-- ============================================================ -->
 
 <div class="area-konten">
+    <!-- Pembungkus Tengah (memusatkan judul dan kartu formulir di area konten) -->
+    <div style="max-width: 560px; margin: 0 auto;">
     <!-- Judul Halaman -->
     <div style="margin-bottom: 24px;">
         <a href="index.php?halaman=pengguna"
@@ -29,7 +31,7 @@
     <!-- Formulir Tambah Kasir -->
     <div class="kartu" style="background-color: var(--warna-kartu); border-radius: 12px;
                               box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #E5E7EB;
-                              padding: 32px; max-width: 560px;">
+                              padding: 32px; width: 100%;">
 
         <form method="POST" action="index.php?halaman=pengguna&aksi=simpan">
             <?php echo kolom_csrf(); ?>
@@ -128,5 +130,6 @@
                 </a>
             </div>
         </form>
+    </div>
     </div>
 </div>
