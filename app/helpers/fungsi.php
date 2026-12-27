@@ -227,6 +227,14 @@ function id_pengguna_saat_ini(): int
     return $_SESSION['pengguna_id'] ?? 0;
 }
 
+/**
+ * Mendapatkan kode pengguna yang sedang masuk.
+ */
+function kode_pengguna_saat_ini(): string
+{
+    return $_SESSION['pengguna_kode'] ?? '';
+}
+
 // ============================================================
 // BAGIAN 4: FORMAT & UTILITAS (Rafli)
 // ============================================================

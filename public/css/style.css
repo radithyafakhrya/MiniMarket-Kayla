@@ -134,7 +134,7 @@ body {
 .menu-samping:hover,
 .menu-samping:focus-within,
 .menu-samping.terbuka {
-    width: 230px;
+    width: 270px;
 }
 
 /* Tombol buka/tutup menu samping (berguna terutama di layar sentuh) */

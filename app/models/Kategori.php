@@ -148,6 +148,22 @@ function tambah_kategori(PDO $pdo, string $kode_kategori, string $nama): bool
 }
 
 /**
+ * Memperbarui data kategori berdasarkan ID.
+ * Relasi pada tabel barang menggunakan ON UPDATE CASCADE,
+ * sehingga perubahan kode_kategori otomatis memperbarui data barang terkait.
+ */
+function ubah_kategori(PDO $pdo, int $id, string $kode_kategori, string $nama): bool
+{
+    $sql  = "UPDATE kategori SET kode_kategori = :kode_kategori, nama = :nama WHERE id = :id";
+    $stmt = $pdo->prepare($sql);
+    return $stmt->execute([
+        'id'            => $id,
+        'kode_kategori' => $kode_kategori,
+        'nama'          => $nama,
+    ]);
+}
+
+/**
  * Menghapus kategori berdasarkan ID.
  * Relasi pada tabel barang menggunakan ON DELETE SET NULL,
  * sehingga barang terkait akan otomatis menjadi "Tanpa Kategori".

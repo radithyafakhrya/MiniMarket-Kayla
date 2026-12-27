@@ -19,6 +19,7 @@ USE kasir_toko;
 -- Tabel utama pengguna (pemilik toko dan kasir)
 CREATE TABLE IF NOT EXISTS pengguna (
     id              INT AUTO_INCREMENT PRIMARY KEY,
+    kode_pengguna   VARCHAR(50)     NOT NULL UNIQUE,
     nama_lengkap    VARCHAR(100)    NOT NULL,
     nama_pengguna   VARCHAR(50)     NOT NULL UNIQUE,
     kata_sandi      VARCHAR(255)    NOT NULL,
@@ -42,8 +43,8 @@ CREATE TABLE IF NOT EXISTS percobaan_masuk (
 -- Kata sandi bawaan: "pemilik123" (sudah di-hash dengan password_hash)
 -- PENTING: Segera ubah kata sandi ini setelah pertama kali masuk!
 -- ============================================================
-INSERT INTO pengguna (nama_lengkap, nama_pengguna, kata_sandi, peran) VALUES
-('Pemilik Toko', 'pemilik', '$2y$10$YJGfrOjVbNxkPGE8gN8oXOKz.sBdTq9fVHfGk3kR6Oa0eBm.Xz6Wy', 'pemilik');
+INSERT INTO pengguna (kode_pengguna, nama_lengkap, nama_pengguna, kata_sandi, peran) VALUES
+('PGN001', 'Pemilik Toko', 'pemilik', '$2y$10$YJGfrOjVbNxkPGE8gN8oXOKz.sBdTq9fVHfGk3kR6Oa0eBm.Xz6Wy', 'pemilik');
 
 -- ============================================================
 -- BAGIAN 2: TABEL KATEGORI DAN BARANG (Rafli)
@@ -62,6 +63,7 @@ CREATE TABLE IF NOT EXISTS barang (
     kode_kategori   VARCHAR(50)     NULL,         -- Relasi ke kategori.kode_kategori
     kode_barang     VARCHAR(50)     NOT NULL UNIQUE,
     nama_barang     VARCHAR(150)    NOT NULL UNIQUE,
+    harga_modal     INT             NOT NULL DEFAULT 0,
     harga_jual      INT             NOT NULL DEFAULT 0,
     jumlah_stok     INT             NOT NULL DEFAULT 0,
     batas_stok_min  INT             NOT NULL DEFAULT 5,
@@ -78,26 +80,59 @@ CREATE TABLE IF NOT EXISTS barang (
 
 CREATE TABLE IF NOT EXISTS transaksi (
     id              INT AUTO_INCREMENT PRIMARY KEY,
-    pengguna_id     INT             NOT NULL,
+    kode_transaksi  VARCHAR(50)     NOT NULL UNIQUE,
+    kode_pengguna   VARCHAR(50)     NOT NULL,
     total           INT             NOT NULL DEFAULT 0,
     uang_diterima   INT             NOT NULL DEFAULT 0,
     kembalian       INT             NOT NULL DEFAULT 0,
     tanggal         DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY (pengguna_id) REFERENCES pengguna(id)
+    FOREIGN KEY (kode_pengguna) REFERENCES pengguna(kode_pengguna) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS detail_transaksi (
-    id              INT AUTO_INCREMENT PRIMARY KEY,
-    transaksi_id    INT             NOT NULL,
-    barang_id       INT             NOT NULL,
-    nama_barang     VARCHAR(150)    NOT NULL,
-    harga_satuan    INT             NOT NULL DEFAULT 0,
-    jumlah          INT             NOT NULL DEFAULT 1,
-    subtotal        INT             NOT NULL DEFAULT 0,
+    id                      INT AUTO_INCREMENT PRIMARY KEY,
+    kode_detail_transaksi   VARCHAR(50)     NOT NULL UNIQUE,
+    kode_transaksi          VARCHAR(50)     NOT NULL,
+    kode_barang             VARCHAR(50)     NOT NULL,
+    nama_barang             VARCHAR(150)    NOT NULL,
+    harga_satuan            INT             NOT NULL DEFAULT 0,
+    jumlah                  INT             NOT NULL DEFAULT 1,
+    subtotal                INT             NOT NULL DEFAULT 0,
 
-    FOREIGN KEY (transaksi_id) REFERENCES transaksi(id) ON DELETE CASCADE,
-    FOREIGN KEY (barang_id) REFERENCES barang(id)
+    FOREIGN KEY (kode_transaksi) REFERENCES transaksi(kode_transaksi) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (kode_barang) REFERENCES barang(kode_barang) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ============================================================
+-- BAGIAN 4: TABEL PEMBELIAN BARANG (Stok Masuk)
+-- ============================================================
+
+-- Tabel utama pembelian barang dari pemasok
+CREATE TABLE IF NOT EXISTS pembelian (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    kode_pembelian  VARCHAR(50)     NOT NULL UNIQUE,
+    kode_pengguna   VARCHAR(50)     NOT NULL,
+    pemasok         VARCHAR(150)    NOT NULL,
+    total           INT             NOT NULL DEFAULT 0,
+    tanggal         DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (kode_pengguna) REFERENCES pengguna(kode_pengguna) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Tabel rincian barang yang dibeli pada setiap transaksi pembelian
+CREATE TABLE IF NOT EXISTS detail_pembelian (
+    id                      INT AUTO_INCREMENT PRIMARY KEY,
+    kode_detail_pembelian   VARCHAR(50)     NOT NULL UNIQUE,
+    kode_pembelian          VARCHAR(50)     NOT NULL,
+    kode_barang             VARCHAR(50)     NOT NULL,
+    nama_barang             VARCHAR(150)    NOT NULL,
+    harga_beli              INT             NOT NULL DEFAULT 0,
+    jumlah                  INT             NOT NULL DEFAULT 1,
+    subtotal                INT             NOT NULL DEFAULT 0,
+
+    FOREIGN KEY (kode_pembelian) REFERENCES pembelian(kode_pembelian) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (kode_barang) REFERENCES barang(kode_barang) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ============================================================
