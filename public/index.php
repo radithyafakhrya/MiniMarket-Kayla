@@ -72,15 +72,27 @@ switch ($halaman) {
     // KASIR / TRANSAKSI (Rafli)
     // --------------------------------------------------------
     case 'kasir':
-        wajib_masuk();
-        // require_once APP_PATH . '/controllers/KasirController.php';
-        // Belum dikerjakan — akan dibuat oleh Rafli
-        $judul_halaman = 'Kasir';
-        require APP_PATH . '/views/layouts/header.php';
-        require APP_PATH . '/views/layouts/sidebar.php';
-        echo '<div class="area-konten"><h1 style="font-size:28px;font-weight:700;color:var(--warna-teks-utama);">Halaman Kasir</h1>';
-        echo '<p style="font-size:16px;color:var(--warna-teks-sekunder);margin-top:8px;">Halaman ini sedang dalam tahap pengembangan oleh Rafli.</p></div>';
-        require APP_PATH . '/views/layouts/footer.php';
+        require_once APP_PATH . '/controllers/KasirController.php';
+        switch ($aksi) {
+            case 'tambah':
+                proses_tambah_keranjang($pdo);
+                break;
+            case 'ubah':
+                proses_ubah_jumlah_keranjang($pdo);
+                break;
+            case 'hapus':
+                proses_hapus_item_keranjang();
+                break;
+            case 'batal':
+                proses_batal_transaksi();
+                break;
+            case 'bayar':
+                proses_bayar_transaksi($pdo);
+                break;
+            default:
+                halaman_kasir($pdo);
+                break;
+        }
         break;
 
     // --------------------------------------------------------

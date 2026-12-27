@@ -148,6 +148,23 @@ function ambil_barang_berdasarkan_id(PDO $pdo, int $id): ?array
 }
 
 /**
+ * Mengambil satu data barang berdasarkan kode barang (untuk scan barcode / kasir).
+ */
+function ambil_barang_berdasarkan_kode(PDO $pdo, string $kode_barang): ?array
+{
+    $sql = "SELECT b.id, b.kode_kategori, b.kode_barang, b.nama_barang, b.harga_modal, b.harga_jual, b.jumlah_stok,
+                   b.batas_stok_min, b.dibuat_pada, b.diperbarui_pada,
+                   k.nama AS nama_kategori
+            FROM barang b
+            LEFT JOIN kategori k ON b.kode_kategori = k.kode_kategori
+            WHERE b.kode_barang = :kode_barang";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute(['kode_barang' => $kode_barang]);
+    $hasil = $stmt->fetch();
+    return $hasil ?: null;
+}
+
+/**
  * Memeriksa apakah nilai kolom unik barang (kode_barang/nama_barang) sudah terdaftar.
  */
 function nilai_barang_sudah_ada(PDO $pdo, string $kolom, string $nilai, ?int $kecuali_id = null): bool
@@ -157,11 +174,11 @@ function nilai_barang_sudah_ada(PDO $pdo, string $kolom, string $nilai, ?int $ke
     }
 
     if ($kecuali_id !== null) {
-        $sql  = "SELECT COUNT(*) FROM barang WHERE $kolom = :nilai AND id != :id";
+        $sql = "SELECT COUNT(*) FROM barang WHERE $kolom = :nilai AND id != :id";
         $stmt = $pdo->prepare($sql);
         $stmt->execute(['nilai' => $nilai, 'id' => $kecuali_id]);
     } else {
-        $sql  = "SELECT COUNT(*) FROM barang WHERE $kolom = :nilai";
+        $sql = "SELECT COUNT(*) FROM barang WHERE $kolom = :nilai";
         $stmt = $pdo->prepare($sql);
         $stmt->execute(['nilai' => $nilai]);
     }
@@ -195,12 +212,12 @@ function tambah_barang(PDO $pdo, array $data): bool
     $stmt = $pdo->prepare($sql);
 
     return $stmt->execute([
-        'kode_kategori'  => $data['kode_kategori'] !== '' ? $data['kode_kategori'] : null,
-        'kode_barang'    => $data['kode_barang'],
-        'nama_barang'    => $data['nama_barang'],
-        'harga_modal'    => $data['harga_modal'],
-        'harga_jual'     => $data['harga_jual'],
-        'jumlah_stok'    => $data['jumlah_stok'],
+        'kode_kategori' => $data['kode_kategori'] !== '' ? $data['kode_kategori'] : null,
+        'kode_barang' => $data['kode_barang'],
+        'nama_barang' => $data['nama_barang'],
+        'harga_modal' => $data['harga_modal'],
+        'harga_jual' => $data['harga_jual'],
+        'jumlah_stok' => $data['jumlah_stok'],
         'batas_stok_min' => $data['batas_stok_min'],
     ]);
 }
@@ -222,13 +239,13 @@ function ubah_barang(PDO $pdo, int $id, array $data): bool
     $stmt = $pdo->prepare($sql);
 
     return $stmt->execute([
-        'id'             => $id,
-        'kode_kategori'  => $data['kode_kategori'] !== '' ? $data['kode_kategori'] : null,
-        'kode_barang'    => $data['kode_barang'],
-        'nama_barang'    => $data['nama_barang'],
-        'harga_modal'    => $data['harga_modal'],
-        'harga_jual'     => $data['harga_jual'],
-        'jumlah_stok'    => $data['jumlah_stok'],
+        'id' => $id,
+        'kode_kategori' => $data['kode_kategori'] !== '' ? $data['kode_kategori'] : null,
+        'kode_barang' => $data['kode_barang'],
+        'nama_barang' => $data['nama_barang'],
+        'harga_modal' => $data['harga_modal'],
+        'harga_jual' => $data['harga_jual'],
+        'jumlah_stok' => $data['jumlah_stok'],
         'batas_stok_min' => $data['batas_stok_min'],
     ]);
 }

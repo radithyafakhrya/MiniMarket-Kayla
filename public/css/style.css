@@ -242,12 +242,24 @@ body {
     flex: 1;
     min-width: 0;
     padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
 }
 
 .area-konten {
     width: 100%;
     max-width: 1280px;
     margin: 0 auto;
+}
+
+/* Area konten penuh (untuk halaman Kasir agar memanfaatkan lebar & tinggi layar penuh) */
+.area-konten.area-konten-penuh {
+    max-width: none;
+    margin: 0;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Bilah Bawah (Footer) */
@@ -503,5 +515,109 @@ body {
 
     .konten-utama {
         padding: 20px 16px;
+    }
+}
+
+/* ============================================================
+ * HALAMAN KASIR & STRUK CETAK
+ * ============================================================ */
+
+.tata-letak-kasir {
+    display: grid;
+    grid-template-columns: minmax(360px, 1fr) minmax(0, 1.35fr);
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+}
+
+.panel-kasir {
+    background-color: var(--warna-kartu);
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    min-height: 540px;
+    max-height: calc(100vh - 210px);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.daftar-keranjang-scroll,
+.daftar-barang-scroll {
+    flex: 1;
+    min-height: 140px;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.grid-barang-kasir {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 14px;
+}
+
+.kartu-barang-kasir {
+    background-color: var(--warna-latar);
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 14px;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.area-struk {
+    background-color: var(--warna-kartu);
+    border: 1.5px solid #D1D5DB;
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 20px auto;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 1024px) {
+    .tata-letak-kasir {
+        grid-template-columns: 1fr;
+    }
+
+    .panel-kasir {
+        min-height: auto;
+        max-height: none;
+    }
+
+    .daftar-keranjang-scroll,
+    .daftar-barang-scroll {
+        max-height: 420px;
+    }
+}
+
+/* Mode Cetak: hanya mencetak area struk belanja dengan bersih */
+@media print {
+    body {
+        background-color: #FFFFFF;
+    }
+
+    .bilah-atas,
+    .menu-samping,
+    .bilah-bawah,
+    .tanpa-cetak {
+        display: none !important;
+    }
+
+    .konten-utama {
+        padding: 0 !important;
+    }
+
+    .area-struk {
+        max-width: 100%;
+        width: 80mm;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0 auto;
     }
 }
