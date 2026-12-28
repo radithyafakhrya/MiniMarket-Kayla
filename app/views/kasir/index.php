@@ -183,7 +183,7 @@
                                                     style="width: 44px; height: 44px; font-size: 20px; font-weight: 700; background: #FFF; border: 1.5px solid #D1D5DB; border-radius: 8px; cursor: pointer;">
                                                 &minus;
                                             </button>
-                                            <input type="number" name="jumlah" value="<?php echo (int) $item['jumlah']; ?>" min="1"
+                                            <input  name="jumlah" value="<?php echo (int) $item['jumlah']; ?>" min="1"
                                                    max="<?php echo (int) ($item['stok_maks'] ?? $item['jumlah']); ?>"
                                                    onchange="this.form.submit()" aria-label="Jumlah"
                                                    style="width: 60px; height: 44px; text-align: center; font-size: 17px; font-weight: 700; background: #FFF; border: 1.5px solid #D1D5DB; border-radius: 8px;">
@@ -202,11 +202,11 @@
                 </div>
 
                 <!-- Total & Form Pembayaran (tetap di bawah panel kiri) -->
-                <div style="border-top: 2px solid #E5E7EB; padding-top: 12px; margin-top: 12px; flex-shrink: 0;">
-                    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px;">
+                <div style="border-top: 2px solid #E5E7EB; padding-top: 10px; margin-top: 10px; flex-shrink: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px;">
                         <span style="font-size: 16px; font-weight: 600; color: var(--warna-teks-sekunder);">Total Belanja</span>
                         <div id="nilai-total" data-total="<?php echo (int) $total_belanja; ?>"
-                             style="font-size: 32px; font-weight: 700; line-height: 1.2;">
+                             style="font-size: 28px; font-weight: 700; line-height: 1.2;">
                             <?php echo format_rupiah((int) $total_belanja); ?>
                         </div>
                     </div>
@@ -216,25 +216,25 @@
                         <input type="hidden" name="cari" value="<?php echo e($kata_kunci ?? ''); ?>">
                         <input type="hidden" name="kode_kategori" value="<?php echo e($kategori_terpilih ?? ''); ?>">
 
-                        <label for="uang-diterima" style="display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px;">
+                        <label for="uang-diterima" style="display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px;">
                             Uang Diterima (Tunai / Rp) <span style="color: var(--warna-bahaya);">*</span>
                         </label>
                         <input type="number" id="uang-diterima" name="uang_diterima" min="0"
                                placeholder="Masukkan uang dari pembeli..."
                                <?php echo empty($keranjang) ? 'disabled' : 'required'; ?>
                                style="width: 100%; height: 48px; padding: 0 14px; font-size: 18px; font-weight: 600;
-                                      border: 2px solid #D1D5DB; border-radius: 10px; margin-bottom: 12px;">
+                                      border: 2px solid #D1D5DB; border-radius: 10px; margin-bottom: 8px;">
 
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;
-                                    background-color: var(--warna-latar); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px;">
+                                    background-color: var(--warna-latar); border-radius: 10px; padding: 8px 14px; margin-bottom: 10px;">
                             <span style="font-size: 15px; font-weight: 600; color: var(--warna-teks-sekunder);">Kembalian</span>
-                            <div id="teks-kembalian" style="font-size: 28px; font-weight: 700; color: var(--warna-sukses); line-height: 1.2;">
+                            <div id="teks-kembalian" style="font-size: 24px; font-weight: 700; color: var(--warna-sukses); line-height: 1.2;">
                                 Rp0
                             </div>
                         </div>
 
                         <button type="submit" id="tombol-bayar" <?php echo empty($keranjang) ? 'disabled' : ''; ?>
-                                style="width: 100%; height: 54px; font-size: 18px; font-weight: 700; color: #FFFFFF;
+                                style="width: 100%; height: 50px; font-size: 18px; font-weight: 700; color: #FFFFFF;
                                        background-color: var(--warna-utama); border: none; border-radius: 10px;
                                        cursor: <?php echo empty($keranjang) ? 'not-allowed' : 'pointer'; ?>;
                                        opacity: <?php echo empty($keranjang) ? '0.55' : '1'; ?>;">
@@ -248,26 +248,20 @@
             <div class="panel-kasir">
                 <!-- Bagian Atas Tetap: Scan Barcode & Filter -->
                 <div style="flex-shrink: 0; margin-bottom: 14px;">
-                    <form method="POST" action="index.php?halaman=kasir&aksi=tambah" style="margin-bottom: 12px;">
+                    <form id="form-scan-kasir" method="POST" action="index.php?halaman=kasir&aksi=tambah" style="margin-bottom: 12px;">
                         <?php echo kolom_csrf(); ?>
                         <input type="hidden" name="cari" value="<?php echo e($kata_kunci ?? ''); ?>">
                         <input type="hidden" name="kode_kategori" value="<?php echo e($kategori_terpilih ?? ''); ?>">
 
                         <label for="kode-scan" style="display: block; font-size: 16px; font-weight: 700; margin-bottom: 6px;">
-                            Scan Barcode / Kode Barang
+                            Scan Barcode
                         </label>
-                        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-                            <input type="text" id="kode-scan" name="kode_barang"
-                                   <?php echo ($kata_kunci ?? '') === '' ? 'autofocus' : ''; ?>
-                                   placeholder="Scan barcode atau ketik kode barang lalu Enter..."
-                                   style="flex: 1 1 220px; height: 48px; padding: 0 14px; font-size: 16px;
-                                          border: 2px solid var(--warna-utama); border-radius: 10px; outline: none;">
-                            <button type="submit"
-                                    style="height: 48px; padding: 0 20px; font-size: 16px; font-weight: 600; color: #FFFFFF;
-                                           background-color: var(--warna-utama); border: none; border-radius: 10px; cursor: pointer;">
-                                Scan / Tambah
-                            </button>
-                        </div>
+                        <input type="text" id="kode-scan" name="kode_barang"
+                               <?php echo ($kata_kunci ?? '') === '' ? 'autofocus' : ''; ?>
+                               placeholder="Scan barcode barang"
+                               autocomplete="off"
+                               style="width: 100%; height: 48px; padding: 0 14px; font-size: 16px;
+                                      border: 2px solid var(--warna-utama); border-radius: 10px; outline: none;">
                     </form>
 
                     <form method="GET" action="index.php" style="display: flex; flex-wrap: wrap; gap: 10px;">
@@ -395,5 +389,47 @@
 
     inputUang.addEventListener('input', hitung);
     hitung();
+})();
+
+// Scan barcode / ketik kode barang langsung masuk keranjang tanpa tekan Enter
+(function () {
+    var formScan  = document.getElementById('form-scan-kasir');
+    var inputScan = document.getElementById('kode-scan');
+    if (!formScan || !inputScan) return;
+
+    var timerScan   = null;
+    var waktuAkhir  = 0;
+    var ketikCepat  = false;
+    var sedangKirim = false;
+
+    formScan.addEventListener('submit', function () {
+        sedangKirim = true;
+    });
+
+    inputScan.addEventListener('input', function () {
+        var sekarang = Date.now();
+        var jeda     = waktuAkhir > 0 ? (sekarang - waktuAkhir) : 999;
+        waktuAkhir   = sekarang;
+        ketikCepat   = (jeda < 60);
+
+        clearTimeout(timerScan);
+        var kode = inputScan.value.trim();
+        if (kode === '' || sedangKirim) return;
+
+        timerScan = setTimeout(function () {
+            if (sedangKirim) return;
+            fetch('index.php?halaman=kasir&aksi=cek_kode&kode=' + encodeURIComponent(kode))
+                .then(function (respon) { return respon.json(); })
+                .then(function (data) {
+                    if (sedangKirim) return;
+                    // Jika kode ditemukan, atau scanner membaca kode cepat, langsung masukkan ke keranjang
+                    if (data.ada || (ketikCepat && kode.length >= 6)) {
+                        sedangKirim = true;
+                        formScan.submit();
+                    }
+                })
+                .catch(function () {});
+        }, 200);
+    });
 })();
 </script>

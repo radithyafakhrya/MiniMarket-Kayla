@@ -524,8 +524,8 @@ body {
 
 .tata-letak-kasir {
     display: grid;
-    grid-template-columns: minmax(360px, 1fr) minmax(0, 1.35fr);
-    gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
     flex: 1;
     min-height: 0;
     align-items: stretch;
@@ -535,18 +535,37 @@ body {
     background-color: var(--warna-kartu);
     border: 1px solid #E5E7EB;
     border-radius: 12px;
-    padding: 20px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
-    min-height: 540px;
-    max-height: calc(100vh - 210px);
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+@media (min-width: 1025px) {
+    .pembungkus-aplikasi:has(.tata-letak-kasir) {
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    .pembungkus-aplikasi:has(.tata-letak-kasir) .bilah-atas,
+    .pembungkus-aplikasi:has(.tata-letak-kasir) .bilah-bawah {
+        flex-shrink: 0;
+    }
+
+    .konten-utama:has(.tata-letak-kasir) {
+        padding: 16px 24px;
+        min-height: 0;
+        overflow: hidden;
+    }
 }
 
 .daftar-keranjang-scroll,
 .daftar-barang-scroll {
     flex: 1;
-    min-height: 140px;
+    min-height: 0;
     overflow-y: auto;
     padding-right: 6px;
 }
@@ -585,8 +604,8 @@ body {
     }
 
     .panel-kasir {
+        height: auto;
         min-height: auto;
-        max-height: none;
     }
 
     .daftar-keranjang-scroll,

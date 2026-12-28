@@ -75,6 +75,38 @@
     });
 })();
 </script>
+
+<!-- Skrip Pencarian Langsung Tanpa Tekan Enter (Kasir, Barang, Kategori) -->
+<script>
+(function () {
+    var daftarCari = document.querySelectorAll('input.input-cari[name="cari"]');
+    if (!daftarCari.length) return;
+
+    // Kembalikan fokus & posisi kursor ke akhir teks setelah halaman selesai memuat hasil pencarian
+    if (sessionStorage.getItem('fokus_cari_aktif') === '1') {
+        sessionStorage.removeItem('fokus_cari_aktif');
+        var inputPertama = daftarCari[0];
+        inputPertama.focus();
+        var panjang = inputPertama.value.length;
+        if (typeof inputPertama.setSelectionRange === 'function') {
+            inputPertama.setSelectionRange(panjang, panjang);
+        }
+    }
+
+    daftarCari.forEach(function (inputCari) {
+        var timerCari = null;
+        inputCari.addEventListener('input', function () {
+            clearTimeout(timerCari);
+            timerCari = setTimeout(function () {
+                if (inputCari.form) {
+                    sessionStorage.setItem('fokus_cari_aktif', '1');
+                    inputCari.form.submit();
+                }
+            }, 350);
+        });
+    });
+})();
+</script>
 </body>
 
 </html>

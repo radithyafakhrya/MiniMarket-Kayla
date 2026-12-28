@@ -41,9 +41,10 @@ function simpan_transaksi_penjualan(PDO $pdo, string $kode_pengguna, array $kera
     $total       = 0;
     $stmt_barang = $pdo->prepare("SELECT kode_barang, nama_barang, harga_jual, jumlah_stok FROM barang WHERE kode_barang = :kode");
 
-    foreach ($keranjang as $kode_barang => $item) {
-        $jumlah = (int) ($item['jumlah'] ?? 0);
-        if ($jumlah <= 0) {
+    foreach ($keranjang as $kunci => $item) {
+        $kode_barang = trim((string) ($item['kode_barang'] ?? $kunci));
+        $jumlah      = (int) ($item['jumlah'] ?? 0);
+        if ($kode_barang === '' || $jumlah <= 0) {
             continue;
         }
 

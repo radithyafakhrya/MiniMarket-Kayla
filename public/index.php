@@ -89,6 +89,9 @@ switch ($halaman) {
             case 'bayar':
                 proses_bayar_transaksi($pdo);
                 break;
+            case 'cek_kode':
+                proses_cek_kode_kasir($pdo);
+                break;
             default:
                 halaman_kasir($pdo);
                 break;

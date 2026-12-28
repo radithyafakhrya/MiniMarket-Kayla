@@ -40,6 +40,21 @@ function cek_post_kasir(string $url_kembali): void
 }
 
 /**
+ * Mengecek ketersediaan kode barang secara cepat untuk fitur scan tanpa Enter.
+ */
+function proses_cek_kode_kasir(PDO $pdo): void
+{
+    wajib_masuk();
+    header('Content-Type: application/json; charset=utf-8');
+
+    $kode   = trim($_GET['kode'] ?? '');
+    $barang = $kode !== '' ? ambil_barang_berdasarkan_kode($pdo, $kode) : null;
+
+    echo json_encode(['ada' => $barang !== null]);
+    exit;
+}
+
+/**
  * Menampilkan halaman utama kasir beserta keranjang dan struk (jika baru selesai bayar).
  */
 function halaman_kasir(PDO $pdo): void
@@ -56,14 +71,30 @@ function halaman_kasir(PDO $pdo): void
         ? ambil_daftar_barang($pdo, $kata_kunci, $kategori_terpilih, '', 24, 0)
         : [];
 
-    $keranjang     = $_SESSION['keranjang'] ?? [];
-    $total_belanja = 0;
-    $jumlah_item   = 0;
+    // Segarkan isi keranjang dari basis data agar kode barang yang berubah/dihapus tidak menghalangi pembayaran
+    $keranjang_mentah = $_SESSION['keranjang'] ?? [];
+    $keranjang        = [];
+    $total_belanja    = 0;
+    $jumlah_item      = 0;
 
-    foreach ($keranjang as $item) {
-        $total_belanja += (int) $item['harga_satuan'] * (int) $item['jumlah'];
+    foreach ($keranjang_mentah as $kunci => $item) {
+        $kode_item = trim((string) ($item['kode_barang'] ?? $kunci));
+        $barang_db = $kode_item !== '' ? ambil_barang_berdasarkan_kode($pdo, $kode_item) : null;
+        if ($barang_db === null) {
+            continue;
+        }
+
+        $kunci_aman              = 'k_' . $barang_db['kode_barang'];
+        $item['kode_barang']     = $barang_db['kode_barang'];
+        $item['nama_barang']     = $barang_db['nama_barang'];
+        $item['harga_satuan']    = (int) $barang_db['harga_jual'];
+        $item['stok_maks']       = (int) $barang_db['jumlah_stok'];
+        $keranjang[$kunci_aman]  = $item;
+
+        $total_belanja += $item['harga_satuan'] * (int) $item['jumlah'];
         $jumlah_item   += (int) $item['jumlah'];
     }
+    $_SESSION['keranjang'] = $keranjang;
 
     $struk_transaksi = $kode_struk !== '' ? ambil_transaksi_dengan_detail($pdo, $kode_struk) : null;
     $judul_halaman   = 'Kasir';
@@ -101,13 +132,14 @@ function proses_tambah_keranjang(PDO $pdo): void
         alihkan($url_kembali);
     }
 
-    $jumlah_baru = ((int) ($_SESSION['keranjang'][$kode_barang]['jumlah'] ?? 0)) + 1;
+    $kunci_item  = 'k_' . $barang['kode_barang'];
+    $jumlah_baru = ((int) ($_SESSION['keranjang'][$kunci_item]['jumlah'] ?? 0)) + 1;
     if ($jumlah_baru > $stok) {
         simpan_pesan_kilat('gagal', 'Maaf, jumlah yang diminta melebihi stok tersedia. Stok ' . $barang['nama_barang'] . ' saat ini: ' . $stok . ' buah.');
         alihkan($url_kembali);
     }
 
-    $_SESSION['keranjang'][$kode_barang] = [
+    $_SESSION['keranjang'][$kunci_item] = [
         'kode_barang'  => $barang['kode_barang'],
         'nama_barang'  => $barang['nama_barang'],
         'harga_satuan' => (int) $barang['harga_jual'],
@@ -128,12 +160,13 @@ function proses_ubah_jumlah_keranjang(PDO $pdo): void
     cek_post_kasir($url_kembali);
 
     $kode_barang = trim($_POST['kode_barang'] ?? '');
-    if ($kode_barang === '' || !isset($_SESSION['keranjang'][$kode_barang])) {
+    $kunci_item  = 'k_' . $kode_barang;
+    if ($kode_barang === '' || !isset($_SESSION['keranjang'][$kunci_item])) {
         alihkan($url_kembali);
     }
 
     $mode        = $_POST['mode'] ?? '';
-    $jumlah_lama = (int) $_SESSION['keranjang'][$kode_barang]['jumlah'];
+    $jumlah_lama = (int) $_SESSION['keranjang'][$kunci_item]['jumlah'];
     $jumlah_baru = match ($mode) {
         'tambah' => $jumlah_lama + 1,
         'kurang' => $jumlah_lama - 1,
@@ -141,13 +174,13 @@ function proses_ubah_jumlah_keranjang(PDO $pdo): void
     };
 
     if ($jumlah_baru <= 0) {
-        unset($_SESSION['keranjang'][$kode_barang]);
+        unset($_SESSION['keranjang'][$kunci_item]);
         alihkan($url_kembali);
     }
 
     $barang = ambil_barang_berdasarkan_kode($pdo, $kode_barang);
     if ($barang === null || (int) $barang['jumlah_stok'] <= 0) {
-        unset($_SESSION['keranjang'][$kode_barang]);
+        unset($_SESSION['keranjang'][$kunci_item]);
         simpan_pesan_kilat('gagal', 'Maaf, stok barang tersebut sudah habis atau tidak tersedia.');
         alihkan($url_kembali);
     }
@@ -158,9 +191,9 @@ function proses_ubah_jumlah_keranjang(PDO $pdo): void
         alihkan($url_kembali);
     }
 
-    $_SESSION['keranjang'][$kode_barang]['harga_satuan'] = (int) $barang['harga_jual'];
-    $_SESSION['keranjang'][$kode_barang]['jumlah']       = $jumlah_baru;
-    $_SESSION['keranjang'][$kode_barang]['stok_maks']    = $stok;
+    $_SESSION['keranjang'][$kunci_item]['harga_satuan'] = (int) $barang['harga_jual'];
+    $_SESSION['keranjang'][$kunci_item]['jumlah']       = $jumlah_baru;
+    $_SESSION['keranjang'][$kunci_item]['stok_maks']    = $stok;
 
     alihkan($url_kembali);
 }
@@ -175,6 +208,7 @@ function proses_hapus_item_keranjang(): void
     cek_post_kasir($url_kembali);
 
     $kode_barang = trim($_POST['kode_barang'] ?? '');
+    unset($_SESSION['keranjang']['k_' . $kode_barang]);
     unset($_SESSION['keranjang'][$kode_barang]);
 
     alihkan($url_kembali);
