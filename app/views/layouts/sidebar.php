@@ -11,17 +11,6 @@ $halaman_sekarang = $halaman ?? ($_GET['halaman'] ?? 'beranda');
 <!-- Menu Samping (tertutup menjadi ikon saja saat tidak digunakan) -->
 <aside class="menu-samping" id="menu-samping" aria-label="Navigasi utama">
     <nav>
-        <!-- Tombol untuk membuka/menutup sidebar secara manual (berguna di layar sentuh) -->
-        <button type="button" id="tombol-sidebar" class="tombol-toggle-sidebar" title="Buka / Tutup Menu"
-            aria-label="Buka atau tutup menu samping" aria-expanded="false">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
-            <span>Menu</span>
-        </button>
 
         <ul class="daftar-menu">
             <!-- Menu Beranda (Pemilik & Kasir) -->
