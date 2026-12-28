@@ -202,16 +202,25 @@ switch ($halaman) {
         break;
 
     // --------------------------------------------------------
-    // MENU KHUSUS PEMILIK LAINNYA (Dalam Tahap Pengembangan)
+    // PENJUALAN BARANG & DETAIL PENJUALAN BARANG (Pemilik Toko)
     // --------------------------------------------------------
     case 'penjualanbarang':
+        require_once APP_PATH . '/controllers/PenjualanController.php';
+        halaman_penjualan_barang($pdo);
+        break;
+
     case 'detailpenjualanbarang':
+        require_once APP_PATH . '/controllers/PenjualanController.php';
+        halaman_detail_penjualan_barang($pdo);
+        break;
+
+    // --------------------------------------------------------
+    // MENU KHUSUS PEMILIK LAINNYA (Dalam Tahap Pengembangan)
+    // --------------------------------------------------------
     case 'pembelianbarang':
     case 'detailpembelianbarang':
         wajib_pemilik();
         $daftar_judul_placeholder = [
-            'penjualanbarang' => 'Penjualan Barang',
-            'detailpenjualanbarang' => 'Detail Penjualan Barang',
             'pembelianbarang' => 'Pembelian Barang',
             'detailpembelianbarang' => 'Detail Pembelian Barang',
         ];

@@ -163,3 +163,149 @@ function ambil_transaksi_dengan_detail(PDO $pdo, string $kode_transaksi): ?array
 
     return $transaksi;
 }
+
+// ============================================================
+// FUNGSI DAFTAR PENJUALAN & DETAIL PENJUALAN (Pemilik Toko)
+// ============================================================
+
+/**
+ * Membangun klausa WHERE dan parameter filter untuk daftar penjualan barang.
+ */
+function bangun_filter_penjualan(string $kata_kunci = '', string $tanggal = ''): array
+{
+    $kondisi   = [];
+    $parameter = [];
+
+    if ($kata_kunci !== '') {
+        $pola = '%' . $kata_kunci . '%';
+        $kondisi[]                = "(t.kode_transaksi LIKE :cari_kode OR p.nama_lengkap LIKE :cari_kasir)";
+        $parameter['cari_kode']   = $pola;
+        $parameter['cari_kasir']  = $pola;
+    }
+
+    if ($tanggal !== '') {
+        $kondisi[]            = "DATE(t.tanggal) = :tanggal";
+        $parameter['tanggal'] = $tanggal;
+    }
+
+    $where = empty($kondisi) ? '' : 'WHERE ' . implode(' AND ', $kondisi);
+    return [$where, $parameter];
+}
+
+/**
+ * Mengambil daftar transaksi penjualan barang beserta nama kasir (urut terbaru).
+ */
+function ambil_daftar_penjualan(PDO $pdo, string $kata_kunci = '', string $tanggal = ''): array
+{
+    [$where, $parameter] = bangun_filter_penjualan($kata_kunci, $tanggal);
+
+    $sql = "SELECT t.id, t.kode_transaksi, t.kode_pengguna, t.total, t.uang_diterima, t.kembalian, t.tanggal,
+                   p.nama_lengkap AS nama_kasir
+            FROM transaksi t
+            LEFT JOIN pengguna p ON t.kode_pengguna = p.kode_pengguna
+            $where
+            ORDER BY t.tanggal DESC, t.id DESC";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($parameter);
+    return $stmt->fetchAll();
+}
+
+/**
+ * Menghitung jumlah transaksi dan total pendapatan sesuai filter penjualan.
+ */
+function hitung_ringkasan_penjualan(PDO $pdo, string $kata_kunci = '', string $tanggal = ''): array
+{
+    [$where, $parameter] = bangun_filter_penjualan($kata_kunci, $tanggal);
+
+    $sql = "SELECT COUNT(*) AS total_transaksi,
+                   COALESCE(SUM(t.total), 0) AS total_pendapatan
+            FROM transaksi t
+            LEFT JOIN pengguna p ON t.kode_pengguna = p.kode_pengguna
+            $where";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($parameter);
+    $hasil = $stmt->fetch();
+
+    return [
+        'total_transaksi'  => (int) ($hasil['total_transaksi'] ?? 0),
+        'total_pendapatan' => (int) ($hasil['total_pendapatan'] ?? 0),
+    ];
+}
+
+/**
+ * Membangun klausa WHERE dan parameter filter untuk daftar detail penjualan barang.
+ */
+function bangun_filter_detail_penjualan(string $kode_transaksi = '', string $tanggal = '', string $kata_kunci = ''): array
+{
+    $kondisi   = [];
+    $parameter = [];
+
+    if ($kode_transaksi !== '') {
+        $kondisi[]                   = "dt.kode_transaksi = :kode_transaksi";
+        $parameter['kode_transaksi'] = $kode_transaksi;
+    }
+
+    if ($tanggal !== '') {
+        $kondisi[]            = "DATE(t.tanggal) = :tanggal";
+        $parameter['tanggal'] = $tanggal;
+    }
+
+    if ($kata_kunci !== '') {
+        $pola = '%' . $kata_kunci . '%';
+        $kondisi[]                   = "(dt.kode_barang LIKE :cari_kode OR dt.nama_barang LIKE :cari_nama OR dt.kode_transaksi LIKE :cari_trx)";
+        $parameter['cari_kode']      = $pola;
+        $parameter['cari_nama']      = $pola;
+        $parameter['cari_trx']       = $pola;
+    }
+
+    $where = empty($kondisi) ? '' : 'WHERE ' . implode(' AND ', $kondisi);
+    return [$where, $parameter];
+}
+
+/**
+ * Mengambil daftar rincian barang terjual beserta tanggal transaksinya.
+ */
+function ambil_daftar_detail_penjualan(PDO $pdo, string $kode_transaksi = '', string $tanggal = '', string $kata_kunci = ''): array
+{
+    [$where, $parameter] = bangun_filter_detail_penjualan($kode_transaksi, $tanggal, $kata_kunci);
+    $urutan              = $kode_transaksi !== '' ? 'ORDER BY dt.id ASC' : 'ORDER BY t.tanggal DESC, dt.id DESC';
+
+    $sql = "SELECT dt.id, dt.kode_detail_transaksi, dt.kode_transaksi, dt.kode_barang,
+                   dt.nama_barang, dt.harga_satuan, dt.jumlah, dt.subtotal,
+                   t.tanggal
+            FROM detail_transaksi dt
+            INNER JOIN transaksi t ON dt.kode_transaksi = t.kode_transaksi
+            $where
+            $urutan";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($parameter);
+    return $stmt->fetchAll();
+}
+
+/**
+ * Menghitung ringkasan jumlah barang terjual dan total subtotal sesuai filter detail penjualan.
+ */
+function hitung_ringkasan_detail_penjualan(PDO $pdo, string $kode_transaksi = '', string $tanggal = '', string $kata_kunci = ''): array
+{
+    [$where, $parameter] = bangun_filter_detail_penjualan($kode_transaksi, $tanggal, $kata_kunci);
+
+    $sql = "SELECT COUNT(*) AS total_baris,
+                   COALESCE(SUM(dt.jumlah), 0) AS total_jumlah,
+                   COALESCE(SUM(dt.subtotal), 0) AS total_subtotal
+            FROM detail_transaksi dt
+            INNER JOIN transaksi t ON dt.kode_transaksi = t.kode_transaksi
+            $where";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($parameter);
+    $hasil = $stmt->fetch();
+
+    return [
+        'total_baris'    => (int) ($hasil['total_baris'] ?? 0),
+        'total_jumlah'   => (int) ($hasil['total_jumlah'] ?? 0),
+        'total_subtotal' => (int) ($hasil['total_subtotal'] ?? 0),
+    ];
+}
